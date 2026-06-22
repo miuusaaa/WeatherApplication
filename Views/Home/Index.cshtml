@@ -1,0 +1,71 @@
+﻿@model WeatherApp.Models.WeatherResponse
+
+@{
+    ViewData["Title"] = "Hava Durumu Paneli";
+}
+
+<div class="container mt-5 text-center">
+    <h2 class="mb-4 text-primary">Hava Durumu Takip Paneli</h2>
+
+    <form asp-action="Index" method="get" class="row g-3 justify-content-center mb-5">
+        <div class="col-md-5">
+            <input type="text" name="query" class="form-control form-control-lg" placeholder="Şehir adı giriniz (Örn: İstanbul)..." required />
+        </div>
+        <div class="col-auto">
+            <button type="submit" class="btn btn-primary btn-lg">Hava Durumunu Gör</button>
+        </div>
+        <div class="col-auto">
+            <button type="button" id="btnLocation" class="btn btn-success btn-lg">
+                <i class="bi bi-geo-alt"></i> Konumumu Kullan
+            </button>
+        </div>
+    </form>
+
+    @if (Model != null)
+    {
+        <div class="card mx-auto shadow border-0" style="max-width: 450px; border-radius: 20px; background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%);">
+            <div class="card-body p-4">
+                <h3 class="card-title fw-bold text-dark mb-1">@Model.Location.Name</h3>
+                <p class="text-secondary mb-3">@Model.Location.Country</p>
+                <hr class="text-muted" />
+
+                <div class="d-flex align-items-center justify-content-center my-4">
+                    <img src="https:@Model.Current.Condition.Icon" alt="Hava Durumu" style="width: 80px; height: 80px;" />
+                    <span class="display-3 fw-bold ms-3 text-dark">@Model.Current.TemperatureC°C</span>
+                </div>
+
+                <div class="bg-white py-2 px-4 rounded-pill d-inline-block shadow-sm">
+                    <h5 class="m-0 text-capitalize fw-semibold text-primary">@Model.Current.Condition.Text</h5>
+                </div>
+            </div>
+        </div>
+    }
+    @if (ViewBag.ErrorMessage != null)
+    {
+        <div class="alert alert-danger mx-auto mt-3" style="max-width: 450px; border-radius: 12px;">
+            @ViewBag.ErrorMessage
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        // "Konumumu Kullan" butonuna tıklandığında çalışacak JavaScript kodu
+        document.getElementById("btnLocation").addEventListener("click", function () {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(function (position) {
+                    let lat = position.coords.latitude;
+                    let lon = position.coords.longitude;
+
+                    // WeatherAPI enlem ve boylamı "enlem,boylam" formatında kabul eder.
+                    // Controller'daki Index metoduna yönlendirme yapıyoruz.
+                    window.location.href = `/?query=${lat},${lon}`;
+                }, function (error) {
+                    alert("Konum erişim izni reddedildi veya konum alınamadı.");
+                });
+            } else {
+                alert("Tarayıcınız konum servislerini desteklemiyor.");
+            }
+        });
+    </script>
+}
